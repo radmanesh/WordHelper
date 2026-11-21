@@ -4,16 +4,16 @@
  * @description Loads the words.txt file and returns its content as an array
  * @returns {Promise<string[]>} Array of words from the dictionary
  */
-async function loadDictionary() {
+async function loadDictionary(path = './dic/words.txt') {
     try {
-        console.log('Attempting to load dictionary from dic/words.txt');
-        const response = await fetch('./dic/words.txt');
+        console.log(`Attempting to load dictionary from ${path}`);
+        const response = await fetch(path);
         const text = await response.text();
         // Split by newline and clean each word by trimming whitespace and \r
         const words = text.split('\n')
             .map(word => word.trim().replace(/\r$/, ''))
             .filter(word => word.length > 0);
-        console.log('Dictionary contents after cleaning:', words); // Debug log
+        console.log(`Loaded ${words.length} words from ${path}`);
         return words;
     } catch (error) {
         console.error('Error loading dictionary:', error);
@@ -100,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const wordList = document.getElementById('wordList');
     const loadingStatus = document.getElementById('loadingStatus');
     let dictionary = [];
+    let enableWords = new Set(); // Words found in enable1.txt (highlighted green)
 
     // Update loading indicator
     const setLoading = (isLoading, message = 'Loading dictionary...') => {
@@ -113,10 +114,13 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('Loading dictionary...');
     setLoading(true);
 
-    loadDictionary()
-        .then(words => {
-            dictionary = words;
-            console.log(`Dictionary loaded with ${words.length} words`);
+    Promise.all([loadDictionary('./dic/words.txt'), loadDictionary('./dic/enable1.txt')])
+        .then(([words, enable]) => {
+            enableWords = new Set(enable.map(w => w.toLowerCase()));
+            // Search both dictionaries: words.txt plus any enable1 words missing from it
+            const seen = new Set(words.map(w => w.toLowerCase()));
+            dictionary = words.concat(enable.filter(w => !seen.has(w.toLowerCase())));
+            console.log(`Dictionary loaded with ${dictionary.length} words (${enableWords.size} from enable1)`);
             setLoading(false);
         })
         .catch(error => {
@@ -181,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 wordList.innerHTML = '<div class="no-results">No words found</div>';
             } else {
                 wordList.innerHTML = possibleWords
-                    .map(word => `<div class="word">${word}</div>`)
+                    .map(word => `<div class="word${enableWords.has(word.toLowerCase()) ? ' enable' : ''}">${word}</div>`)
                     .join('');
             }
 
