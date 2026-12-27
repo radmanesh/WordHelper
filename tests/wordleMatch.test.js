@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const {
     normalizeLetters,
     lastLetter,
+    boxLetter,
     buildWordleConstraints,
     findWordleWords,
 } = require('../wordleMatch.js');
@@ -55,4 +56,11 @@ test('normalizeLetters / lastLetter', () => {
     assert.equal(normalizeLetters(' A b1!c '), 'abc');
     assert.equal(lastLetter('Ab1'), 'b');
     assert.equal(lastLetter('1 '), '');
+});
+
+test('boxLetter prefers the typed letter over the old one, wherever the caret was', () => {
+    assert.equal(boxLetter('ba', 'b'), 'b'); // caret before existing 'a'
+    assert.equal(boxLetter('ab', 'b'), 'b'); // caret after existing 'a'
+    assert.equal(boxLetter('Ab1', null), 'b'); // paste: no inserted data, fall back to last letter
+    assert.equal(boxLetter('a1', '1'), 'a'); // non-letter typed: keep the existing letter
 });

@@ -30,6 +30,18 @@ function lastLetter(raw) {
 }
 
 /**
+ * @description The letter a single-letter box should hold after an input event.
+ * Prefers the letter just typed (so it replaces the old one wherever the caret was),
+ * falling back to the last letter in the box (paste, or a non-letter typed).
+ * @param {string} value - The box's value after the input
+ * @param {string|null} inserted - The input event's data (what was typed), if any
+ * @returns {string} One lowercase letter, or ''
+ */
+function boxLetter(value, inserted) {
+    return lastLetter(inserted) || lastLetter(String(value || '').replace(inserted || '', ''));
+}
+
+/**
  * @description Counts each letter in a string
  * @param {string} letters - Normalized letters
  * @returns {Record<string, number>} Count per letter
@@ -113,5 +125,5 @@ function findWordleWords(dictionary, input) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { normalizeLetters, lastLetter, buildWordleConstraints, matchesWordle, findWordleWords };
+    module.exports = { normalizeLetters, lastLetter, boxLetter, buildWordleConstraints, matchesWordle, findWordleWords };
 }

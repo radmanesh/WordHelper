@@ -287,12 +287,15 @@ document.addEventListener('DOMContentLoaded', () => {
         exclude: excludeInput.value,
     });
 
-    // Known boxes: keep one letter and jump to the next box
+    // Known boxes: keep one letter (the one just typed) and jump to the next box
     knownBoxes.addEventListener('input', (event) => {
         const box = event.target;
-        box.value = lastLetter(box.value);
+        box.value = boxLetter(box.value, event.data);
         if (box.value && box.nextElementSibling) box.nextElementSibling.focus();
     });
+
+    // Selecting on focus makes typing into a filled box replace its letter, as in Wordle
+    knownBoxes.addEventListener('focusin', (event) => event.target.select());
 
     // Backspace on an empty known box moves back one box
     knownBoxes.addEventListener('keydown', (event) => {
