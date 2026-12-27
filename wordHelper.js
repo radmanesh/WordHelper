@@ -99,6 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('findWords');
     const wordList = document.getElementById('wordList');
     const loadingStatus = document.getElementById('loadingStatus');
+    const tabs = { letters: document.getElementById('tabLetters'), wordle: document.getElementById('tabWordle') };
+    const panels = { letters: document.getElementById('panelLetters'), wordle: document.getElementById('panelWordle') };
+    let mode = 'letters'; // 'letters' | 'wordle'
     let dictionary = [];
     let enableWords = new Set(); // Words found in enable1.txt (highlighted green)
 
@@ -130,10 +133,43 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
     /**
-     * @description Performs the word search with current input values
+     * @description Shows search results; shared by both search modes so output is identical
+     * @param {string[]} words - Matching words
      * @returns {void}
      */
-    const performSearch = () => {
+    const renderResults = (words) => {
+        if (words.length === 0) {
+            wordList.innerHTML = '<div class="no-results">No words found</div>';
+        } else {
+            wordList.innerHTML = words
+                .map(word => `<div class="word${enableWords.has(word.toLowerCase()) ? ' enable' : ''}">${word}</div>`)
+                .join('');
+        }
+    };
+
+    /**
+     * @description Switches between the letters+pattern and Wordle search modes
+     * @param {'letters'|'wordle'} next - Mode to show
+     * @returns {void}
+     */
+    const setMode = (next) => {
+        mode = next;
+        Object.keys(tabs).forEach(key => {
+            const active = key === next;
+            tabs[key].classList.toggle('active', active);
+            tabs[key].setAttribute('aria-selected', String(active));
+            panels[key].hidden = !active;
+        });
+    };
+
+    tabs.letters.addEventListener('click', () => setMode('letters'));
+    tabs.wordle.addEventListener('click', () => setMode('wordle'));
+
+    /**
+     * @description Performs the letters+pattern search with current input values
+     * @returns {void}
+     */
+    const performLettersSearch = () => {
         try {
             // Set loading state before any operations
             setLoading(true, 'Searching words...');
@@ -181,13 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.log(`Found ${possibleWords.length} possible words`);
 
             // Update UI with results
-            if (possibleWords.length === 0) {
-                wordList.innerHTML = '<div class="no-results">No words found</div>';
-            } else {
-                wordList.innerHTML = possibleWords
-                    .map(word => `<div class="word${enableWords.has(word.toLowerCase()) ? ' enable' : ''}">${word}</div>`)
-                    .join('');
-            }
+            renderResults(possibleWords);
 
             // Clear loading state after everything is done
             setLoading(false);
@@ -201,6 +231,18 @@ document.addEventListener('DOMContentLoaded', () => {
             setLoading(false, 'Search failed');
         }
     };
+
+    /**
+     * @description Wordle-mode search (filled in by the Wordle panel task)
+     * @returns {void}
+     */
+    const performWordleSearch = () => {};
+
+    /**
+     * @description Runs the search for whichever mode is active
+     * @returns {void}
+     */
+    const performSearch = () => (mode === 'wordle' ? performWordleSearch() : performLettersSearch());
 
     // Add Enter key handlers
     input.addEventListener('keypress', (event) => {

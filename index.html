@@ -11,15 +11,22 @@
     <main class="container">
         <h1>Word Helper</h1>
         <div class="loading-status" id="loadingStatus">Loading dictionary...</div>
+        <div class="tabs" role="tablist" aria-label="Search mode">
+            <button type="button" class="tab active" id="tabLetters" role="tab" aria-selected="true" aria-controls="panelLetters">Letters + pattern</button>
+            <button type="button" class="tab" id="tabWordle" role="tab" aria-selected="false" aria-controls="panelWordle">Wordle</button>
+        </div>
         <div class="input-section">
-            <div class="input-row">
-                <label for="letters">Enter your letters (use * for wildcards):</label>
-                <input type="text" id="letters" placeholder="e.g., c*t or **t">
+            <div class="panel" id="panelLetters" role="tabpanel" aria-labelledby="tabLetters">
+                <div class="input-row">
+                    <label for="letters">Enter your letters (use * for wildcards):</label>
+                    <input type="text" id="letters" placeholder="e.g., c*t or **t">
+                </div>
+                <div class="input-row">
+                    <label for="pattern">Pattern (optional regex):</label>
+                    <input type="text" id="pattern" placeholder="e.g., ^c.t$">
+                </div>
             </div>
-            <div class="input-row">
-                <label for="pattern">Pattern (optional regex):</label>
-                <input type="text" id="pattern" placeholder="e.g., ^c.t$">
-            </div>
+            <div class="panel" id="panelWordle" role="tabpanel" aria-labelledby="tabWordle" hidden></div>
             <button id="findWords">Find Words</button>
         </div>
         <div class="results-section">
@@ -27,6 +34,7 @@
             <div id="wordList"></div>
         </div>
     </main>
+    <script src="wordleMatch.js" defer></script>
     <script src="wordHelper.js" defer></script>
     <script src="tests/wordHelper.test.js" defer></script>
 </body>

@@ -144,3 +144,39 @@ button:disabled {
 .word.enable {
     background-color: #c8e6c9;
 }
+
+/* Search mode tabs */
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #eee;
+}
+
+.tabs .tab {
+    align-self: auto;
+    padding: 10px 16px;
+    background: none;
+    color: var(--primary-color);
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    margin-bottom: -2px;
+    font-size: 16px;
+}
+
+.tabs .tab.active {
+    color: var(--secondary-color);
+    border-bottom-color: var(--secondary-color);
+    font-weight: bold;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.panel[hidden] {
+    display: none;
+}
