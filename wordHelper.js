@@ -232,11 +232,116 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // ---- Wordle mode ----
+    const lengthSelect = document.getElementById('wordLength');
+    const knownBoxes = document.getElementById('knownBoxes');
+    const notHereBoxes = document.getElementById('notHereBoxes');
+    const mustIncludeInput = document.getElementById('mustInclude');
+    const excludeInput = document.getElementById('exclude');
+    const DEFAULT_LENGTH = 5;
+
+    for (let n = 2; n <= 15; n++) {
+        lengthSelect.add(new Option(String(n), String(n), n === DEFAULT_LENGTH, n === DEFAULT_LENGTH));
+    }
+
     /**
-     * @description Wordle-mode search (filled in by the Wordle panel task)
+     * @description Creates one letter box
+     * @param {'known'|'not-here'} kind - Which row it belongs to
+     * @param {number} index - Position in the word (0-based)
+     * @param {string} value - Initial value
+     * @returns {HTMLInputElement} The box
+     */
+    const makeBox = (kind, index, value) => {
+        const box = document.createElement('input');
+        box.type = 'text';
+        box.className = `letter-box ${kind}`;
+        box.dataset.index = String(index);
+        box.setAttribute('aria-label', `Letter ${index + 1} ${kind === 'known' ? 'known' : 'not here'}`);
+        ['autocapitalize', 'autocomplete', 'autocorrect'].forEach(attr => box.setAttribute(attr, 'off'));
+        box.spellcheck = false;
+        box.value = value;
+        return box;
+    };
+
+    /**
+     * @description Rebuilds both box rows for a word length, keeping values for positions that still exist
+     * @param {number} length - Word length
      * @returns {void}
      */
-    const performWordleSearch = () => {};
+    const buildBoxes = (length) => {
+        [['known', knownBoxes], ['not-here', notHereBoxes]].forEach(([kind, row]) => {
+            const old = [...row.querySelectorAll('.letter-box')].map(box => box.value);
+            row.replaceChildren(...Array.from({ length }, (_, i) => makeBox(kind, i, old[i] || '')));
+        });
+    };
+
+    /**
+     * @description Reads the Wordle inputs in the shape findWordleWords expects
+     * @returns {{length: number, known: string[], notHere: string[], mustInclude: string, exclude: string}}
+     */
+    const readWordleInput = () => ({
+        length: Number(lengthSelect.value),
+        known: [...knownBoxes.querySelectorAll('.letter-box')].map(box => box.value),
+        notHere: [...notHereBoxes.querySelectorAll('.letter-box')].map(box => box.value),
+        mustInclude: mustIncludeInput.value,
+        exclude: excludeInput.value,
+    });
+
+    // Known boxes: keep one letter and jump to the next box
+    knownBoxes.addEventListener('input', (event) => {
+        const box = event.target;
+        box.value = lastLetter(box.value);
+        if (box.value && box.nextElementSibling) box.nextElementSibling.focus();
+    });
+
+    // Backspace on an empty known box moves back one box
+    knownBoxes.addEventListener('keydown', (event) => {
+        const box = event.target;
+        if (event.key === 'Backspace' && !box.value && box.previousElementSibling) {
+            event.preventDefault();
+            box.previousElementSibling.focus();
+        }
+    });
+
+    // Other Wordle fields: letters only
+    [notHereBoxes, mustIncludeInput, excludeInput].forEach(el => el.addEventListener('input', (event) => {
+        event.target.value = normalizeLetters(event.target.value);
+    }));
+
+    lengthSelect.addEventListener('change', () => buildBoxes(Number(lengthSelect.value)));
+
+    panels.wordle.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            performSearch();
+        }
+    });
+
+    buildBoxes(DEFAULT_LENGTH);
+
+    /**
+     * @description Performs the Wordle-mode search with current input values
+     * @returns {void}
+     */
+    const performWordleSearch = () => {
+        try {
+            setLoading(true, 'Searching words...');
+            if (dictionary.length === 0) {
+                setLoading(false);
+                console.error('Dictionary not loaded');
+                alert('Dictionary not loaded yet, please try again');
+                return;
+            }
+            renderResults(findWordleWords(dictionary, readWordleInput()));
+            setLoading(false);
+        } catch (error) {
+            console.error('Error processing request:', error);
+            wordList.innerHTML = `<div class="error">
+                ${error.message || 'An error occurred'}
+            </div>`;
+            setLoading(false, 'Search failed');
+        }
+    };
 
     /**
      * @description Runs the search for whichever mode is active

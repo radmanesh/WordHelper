@@ -26,7 +26,28 @@
                     <input type="text" id="pattern" placeholder="e.g., ^c.t$">
                 </div>
             </div>
-            <div class="panel" id="panelWordle" role="tabpanel" aria-labelledby="tabWordle" hidden></div>
+            <div class="panel" id="panelWordle" role="tabpanel" aria-labelledby="tabWordle" hidden>
+                <div class="input-row">
+                    <label for="wordLength">Length:</label>
+                    <select id="wordLength"></select>
+                </div>
+                <div class="input-row">
+                    <span class="row-label" id="knownLabel">Known spot:</span>
+                    <div class="boxes" id="knownBoxes" role="group" aria-labelledby="knownLabel"></div>
+                </div>
+                <div class="input-row">
+                    <span class="row-label" id="notHereLabel">Not here:</span>
+                    <div class="boxes" id="notHereBoxes" role="group" aria-labelledby="notHereLabel"></div>
+                </div>
+                <div class="input-row">
+                    <label for="mustInclude">Must include:</label>
+                    <input type="text" id="mustInclude" placeholder="e.g., re or ee" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="input-row">
+                    <label for="exclude">Exclude:</label>
+                    <input type="text" id="exclude" placeholder="e.g., tlno" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+                </div>
+            </div>
             <button id="findWords">Find Words</button>
         </div>
         <div class="results-section">
